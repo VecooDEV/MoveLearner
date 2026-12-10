@@ -21,8 +21,7 @@ public class ItemCurrencyProvider implements CurrencyProvider {
         val runtime = CobblemonRuntime.getCobblemonRuntime();
 
         return ItemPayment.buy(player, price,
-                itemStack -> runtime.canBuyItem(player, pokemon, move, itemStack, price),
-                itemStack -> runtime.removeItemStackTag(player, itemStack, price));
+                itemStack -> runtime.canBuyItem(player, pokemon, move, itemStack, price));
     }
 
     @Override

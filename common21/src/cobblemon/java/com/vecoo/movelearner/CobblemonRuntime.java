@@ -55,8 +55,6 @@ public abstract class CobblemonRuntime extends MoveLearnerRuntime<ServerConfig, 
 
     public abstract boolean canBuyCurrency(@NotNull ServerPlayer player, @NotNull Pokemon pokemon, @NotNull MoveTemplate move, int price);
 
-    public abstract void removeItemStackTag(@NotNull ServerPlayer player, @NotNull ItemStack itemStack, int price);
-
     @NotNull
     public abstract String getPlayerLanguage(@NotNull ServerPlayer player);
 

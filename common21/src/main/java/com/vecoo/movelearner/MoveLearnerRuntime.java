@@ -6,6 +6,7 @@ import com.vecoo.movelearner.config.CommonLocaleConfig;
 import com.vecoo.movelearner.config.CommonServerConfig;
 import lombok.Getter;
 import lombok.Setter;
+import lombok.val;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 import org.jetbrains.annotations.NotNull;
@@ -54,9 +55,17 @@ public abstract class MoveLearnerRuntime<S extends CommonServerConfig, L extends
 
     public void loadConfig() {
         try {
-            this.serverConfig = YamlLoader.load(this.serverConfigType, "config/movelearner/config.yml", false);
-            this.localeConfig = YamlLoader.load(this.localeConfigType, "config/movelearner/locale.yml", false);
-            this.guiConfig = YamlLoader.load(this.guiConfigType, "config/movelearner/gui.yml", false);
+            val serverConfig = YamlLoader.load(this.serverConfigType, "config/movelearner/config.yml", false);
+            val localeConfig = YamlLoader.load(this.localeConfigType, "config/movelearner/locale.yml", false);
+            val guiConfig = YamlLoader.load(this.guiConfigType, "config/movelearner/gui.yml", false);
+
+            if (serverConfig == null || localeConfig == null || guiConfig == null) {
+                throw new IOException("Failed to load all MoveLearner configurations.");
+            }
+
+            this.serverConfig = serverConfig;
+            this.localeConfig = localeConfig;
+            this.guiConfig = guiConfig;
         } catch (IOException e) {
             throw new RuntimeException(e.getMessage(), e);
         }

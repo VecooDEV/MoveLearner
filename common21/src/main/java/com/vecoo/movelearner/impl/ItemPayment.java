@@ -11,12 +11,10 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.ItemStack;
 import org.jetbrains.annotations.NotNull;
 
-import java.util.function.Consumer;
 import java.util.function.Predicate;
 
 public class ItemPayment {
-    public static boolean buy(@NotNull ServerPlayer player, int price, @NotNull Predicate<ItemStack> canBuy,
-                              @NotNull Consumer<ItemStack> removeTagged) {
+    public static boolean buy(@NotNull ServerPlayer player, int price, @NotNull Predicate<ItemStack> canBuy) {
         val runtime = MoveLearnerRuntime.getRuntime();
         val serverConfig = runtime.getServerConfig();
         val localeConfig = runtime.getLocaleConfig();
@@ -44,7 +42,7 @@ public class ItemPayment {
         if (strongTags) {
             PlayerUtil.removeItemStack(player, itemStack, price);
         } else {
-            removeTagged.accept(itemStack);
+            PlayerUtil.removeItemStackTag(player, itemStack, DataComponents.CUSTOM_MODEL_DATA, price);
         }
 
         return true;
