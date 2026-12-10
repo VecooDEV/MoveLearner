@@ -1,0 +1,31 @@
+def fabric = project.name == 'fabric21'
+def releaseJar = tasks.named(fabric ? 'remapJar' : 'jar')
+ext.releaseJar = releaseJar
+
+def releaseDir = rootProject.layout.projectDirectory.dir('release')
+def oldReleases = fileTree(releaseDir) {
+    if (fabric) {
+        include "${rootProject.name}-*-1.21.1-Cobblemon-Fabric.jar", "${rootProject.name}-*-1.21.1-Fabric.jar"
+    } else {
+        include "${rootProject.name}-*-1.21.1-NeoForge.jar", "${rootProject.name}-*-1.21.1-Cobblemon-NeoForge.jar",
+                "${rootProject.name}-*-1.21.1-Pixelmon-NeoForge.jar", "${rootProject.name}-*-1.21.1.jar"
+    }
+    exclude "${rootProject.name}-${project.version}.jar"
+}
+
+tasks.register('versionedRelease', Copy) {
+    group = 'build'
+    description = 'Collects the current mod JAR and removes previous releases of this loader.'
+    from(releaseJar.flatMap { it.archiveFile })
+    into(releaseDir)
+
+    outputs.upToDateWhen { oldReleases.isEmpty() }
+
+    doLast {
+        oldReleases.each { java.nio.file.Files.deleteIfExists(it.toPath()) }
+    }
+}
+
+tasks.named('build') {
+    finalizedBy('versionedRelease')
+}

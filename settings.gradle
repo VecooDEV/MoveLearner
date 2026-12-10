@@ -9,4 +9,4 @@ pluginManagement {
 
 rootProject.name = project_name
 
-include 'pixelmon_neoforge21', 'cobblemon_neoforge21', 'fabric21'
+include 'common21', 'fabric21', 'neoforge21'

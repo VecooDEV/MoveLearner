@@ -1,0 +1,44 @@
+apply plugin: 'com.modrinth.minotaur'
+
+def gradleProperties = new Properties()
+def gradlePropertiesFile = rootProject.file('.gradle/gradle.properties')
+
+if (gradlePropertiesFile.exists()) {
+    gradlePropertiesFile.withInputStream { gradleProperties.load(it) }
+}
+
+def modrinthToken = providers.environmentVariable('MODRINTH_API_KEY').orElse(providers.provider {
+    gradleProperties.getProperty('MODRINTH_API_KEY')
+})
+
+def fabric = project.name == 'fabric21'
+
+modrinth {
+    token = modrinthToken.orNull
+    projectId = 'movelearner'
+    versionName = "${project_name}-${project.version}"
+    versionNumber = project_version
+    versionType = 'release'
+    changelog = rootProject.file('changelog.md').text
+    uploadFile = releaseJar
+    gameVersions = ['1.21.1']
+    loaders = [fabric ? 'fabric' : 'neoforge']
+
+    dependencies {
+        required.project 'extralib'
+        optional.project 'cobbledollars'
+        optional.project 'impactor'
+
+        if (fabric) {
+            required.project 'fabric-api'
+            required.project 'cobblemon'
+        } else {
+            optional.project 'cobblemon'
+            optional.project 'pixelmon'
+        }
+    }
+}
+
+tasks.named('modrinth') {
+    dependsOn(releaseJar)
+}

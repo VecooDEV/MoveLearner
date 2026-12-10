@@ -18,9 +18,9 @@
   "depends": {
     "fabricloader": "*",
     "fabric": "*",
-    "minecraft": ">=1.21",
+    "minecraft": "1.21.1",
     "java": ">=21",
     "cobblemon": ">=1.7",
-    "extralib": ">=3.0.0"
+    "extralib": ">=${extralib}"
   }
 }

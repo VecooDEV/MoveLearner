@@ -1,0 +1,73 @@
+plugins {
+    id 'net.neoforged.moddev'
+}
+
+java.toolchain.languageVersion = JavaLanguageVersion.of(21)
+
+version = "${project_version}-1.21.1-NeoForge"
+
+def pokemonMod = providers.gradleProperty('pokemonMod').getOrElse('cobblemon')
+if (!(pokemonMod in ['cobblemon', 'pixelmon'])) {
+    throw new GradleException('Set pokemonMod to cobblemon or pixelmon.')
+}
+
+neoForge {
+    version = "${neoforge_21}"
+
+    mods {
+        movelearner {
+            sourceSet sourceSets.main
+        }
+    }
+
+    runs {
+        client {
+            client()
+            gameDirectory = layout.projectDirectory.dir("run/${pokemonMod}/client")
+        }
+
+        server {
+            server()
+            gameDirectory = layout.projectDirectory.dir("run/${pokemonMod}/server")
+            programArgument '--nogui'
+        }
+    }
+}
+
+sourceSets.main.java.srcDir(rootProject.file('common21/src/main/java'))
+sourceSets.main.java.srcDir(rootProject.file('common21/src/cobblemon/java'))
+
+dependencies {
+    def pixelmon = "maven.modrinth:pixelmon:${pixelmon_21}-neoforge,1.21.1"
+    def cobblemon = "maven.modrinth:cobblemon:${cobblemon_neoforge_21}-neoforge,1.21.1"
+
+    compileOnly pixelmon
+    compileOnly cobblemon
+    compileOnly "maven.modrinth:cobbledollars:${cobbledollars_21}-neoforge,1.21.1"
+    compileOnly "maven.modrinth:impactor:${impactor_21}-Neoforge-neoforge,1.21.1"
+    compileOnly 'org.jetbrains.kotlin:kotlin-stdlib:1.9.24'
+
+    implementation "maven.modrinth:extralib:${extralib}-neoforge,1.21.1"
+    runtimeOnly(pokemonMod == 'pixelmon' ? pixelmon : cobblemon)
+
+    if (pokemonMod == 'cobblemon') {
+        runtimeOnly "maven.modrinth:kotlin-for-forge:${kotlin_for_forge_21}-neoforge,1.21.1"
+    }
+}
+
+tasks.named('runServer', JavaExec) {
+    standardInput = System.in
+}
+
+processResources {
+    filesMatching('META-INF/neoforge.mods.toml') {
+        expand(
+                'project_name': project_name,
+                'project_version': project_version
+        )
+    }
+}
+
+apply from: rootProject.file('gradle/release.gradle')
+apply from: rootProject.file('gradle/modrinth.gradle')
+apply from: rootProject.file('gradle/curseforge.gradle')

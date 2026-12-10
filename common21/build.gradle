@@ -1,0 +1,21 @@
+plugins {
+    id 'net.neoforged.moddev'
+}
+
+java.toolchain.languageVersion = JavaLanguageVersion.of(21)
+
+neoForge {
+    neoFormVersion = '1.21.1-20240808.144430'
+}
+
+sourceSets.main.java.srcDir('src/cobblemon/java')
+
+dependencies {
+    compileOnly "maven.modrinth:cobblemon:${cobblemon_neoforge_21}-neoforge,1.21.1"
+
+    compileOnly "maven.modrinth:cobbledollars:${cobbledollars_21}-neoforge,1.21.1"
+    compileOnly "maven.modrinth:impactor:${impactor_21}-Neoforge-neoforge,1.21.1"
+
+    compileOnly "maven.modrinth:extralib:${extralib}-neoforge,1.21.1"
+    compileOnly 'org.jetbrains.kotlin:kotlin-stdlib:1.9.24'
+}

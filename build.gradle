@@ -1,3 +1,11 @@
+plugins {
+    id 'fabric-loom' version '1.19+' apply false
+    id 'org.jetbrains.kotlin.jvm' version '2.3.21' apply false
+    id 'net.neoforged.moddev' version '2.0.148' apply false
+    id 'com.modrinth.minotaur' version '2.10.0' apply false
+    id 'me.modmuss50.mod-publish-plugin' version '2.2.1' apply false
+}
+
 subprojects {
     apply plugin: 'idea'
     apply plugin: 'java'
@@ -5,8 +13,8 @@ subprojects {
     group = 'com.vecoo.movelearner'
     version = project_version
 
-    jar {
-        setArchiveBaseName("${rootProject.name}")
+    base {
+        archivesName = project.name.startsWith('common') ? "${rootProject.name}-${project.name}" : rootProject.name
     }
 
     tasks.withType(JavaCompile).configureEach {
@@ -17,39 +25,48 @@ subprojects {
     repositories {
         mavenLocal()
         mavenCentral()
-        maven { url = "https://api.modrinth.com/maven" }
-        ivy {
-            setUrl('https://download.nodecdn.net/containers/reforged/universal/release')
-            metadataSources {
-                artifact()
-            }
-            patternLayout {
-                artifact('[revision]/[artifact].[ext]')
-            }
-        }
+        maven { url = 'https://api.modrinth.com/maven' }
     }
 
     dependencies {
-        implementation "org.projectlombok:lombok:${lombok}"
+        compileOnly "org.projectlombok:lombok:${lombok}"
         annotationProcessor "org.projectlombok:lombok:${lombok}"
     }
+}
 
-    tasks.register('versionedRelease', Copy) {
-        group "build"
+def loaderModules = [project(':fabric21'), project(':neoforge21')]
 
-        delete fileTree('../release/') {
-            include '**/*.jar'
-        }
-
-        from(fileTree("build/libs") {
-            include '*NeoForge.jar'
-            include '*Fabric.jar'
-        })
-
-        into('../release/')
-
-        doLast {
-            delete "build/libs"
-        }
+configure(loaderModules) {
+    tasks.named('processResources') {
+        inputs.properties(project_name: project_name, project_version: project_version)
     }
+}
+
+tasks.register('build') {
+    group = 'build'
+    description = 'Builds the shared module and both loaders.'
+    dependsOn(subprojects.collect { "${it.path}:build" })
+}
+
+tasks.register('clean') {
+    group = 'build'
+    dependsOn(subprojects.collect { "${it.path}:clean" })
+}
+
+tasks.register('versionedRelease') {
+    group = 'build'
+    description = 'Builds and collects both release JARs.'
+    dependsOn(loaderModules.collect { "${it.path}:versionedRelease" })
+}
+
+tasks.register('publishCurseforge') {
+    group = 'publishing'
+    description = 'Publishes both release JARs to CurseForge.'
+    dependsOn(loaderModules.collect { "${it.path}:publishCurseforge" })
+}
+
+tasks.register('publishMods') {
+    group = 'publishing'
+    description = 'Runs the configured CurseForge publishers for both loaders.'
+    dependsOn(loaderModules.collect { "${it.path}:publishMods" })
 }
