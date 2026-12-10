@@ -58,18 +58,32 @@ public class MoveLearnerManagerUI {
 
         val price = Utils.getMovePrice(pokemon, move);
 
+        if (moveset.size() >= 4) {
+            LearnMoveController.sendLearnMove(player, pokemon.getUUID(), move, buyer -> {
+                if (!validatePokemon(pokemon, buyer)) {
+                    return false;
+                }
+
+                val currentPokemon = StorageProxy.getPartyNow(buyer).get(pokemon.getUUID());
+
+                if (currentPokemon == null || currentPokemon.getMoveset().hasAttack(move)
+                        || !currencyProvider.buy(buyer, currentPokemon, move, price)) {
+                    return false;
+                }
+
+                currencyProvider.successfulBuyMessage(buyer, currentPokemon, move, price);
+                return true;
+            });
+            new SelectMovePage(acceptPage.getSelectMovePage()).safeOpen(player);
+            return;
+        }
+
         if (!currencyProvider.buy(player, pokemon, move, price)) {
             return;
         }
 
-        if (moveset.size() >= 4) {
-            LearnMoveController.sendLearnMove(player, pokemon.getUUID(), move);
-            new SelectMovePage(acceptPage.getSelectMovePage()).safeOpen(player);
-        } else {
-            moveset.add(new Attack(move));
-            new SelectMovePage(acceptPage.getSelectMovePage()).openForce();
-        }
-
+        moveset.add(new Attack(move));
+        new SelectMovePage(acceptPage.getSelectMovePage()).openForce();
         currencyProvider.successfulBuyMessage(player, pokemon, move, price);
     }
 }
